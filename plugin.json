@@ -1,6 +1,6 @@
 {
   "name": "siyuan-batch-heading-adjust",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "minAppVersion": "3.9.0",
   "author": "JQKuser",
   "url": "https://github.com/JQKuser/siyuan-batch-heading-adjust",
@@ -17,7 +17,6 @@
     "zh_CN": "README.zh-CN.md"
   },
   "icon": "icon.png",
-  "preview": "1模式二主窗口.png",
   "keywords": [
     "标题",
     "heading",
