@@ -1,0 +1,33 @@
+{
+  "name": "siyuan-batch-heading-adjust",
+  "version": "1.0.0",
+  "minAppVersion": "3.9.0",
+  "author": "JQKuser",
+  "url": "https://github.com/JQKuser/siyuan-batch-heading-adjust",
+  "displayName": {
+    "default": "Batch Heading Adjust",
+    "zh_CN": "标题批量调整"
+  },
+  "description": {
+    "default": "Batch set all heading blocks in the current document to one level, or shift them up/down by N steps with H1/H6 clamping. Preview stats before applying, one-click undo.",
+    "zh_CN": "把当前文档内所有标题块统一设置为指定等级，或按步数整体升降级（H1/H6 边界钳位）。执行前预览统计，支持一键撤销。"
+  },
+  "readme": {
+    "default": "README.md",
+    "zh_CN": "README.zh-CN.md"
+  },
+  "icon": "icon.png",
+  "preview": "1模式二主窗口.png",
+  "keywords": [
+    "标题",
+    "heading",
+    "批量",
+    "等级",
+    "大纲",
+    "outline",
+    "level"
+  ],
+  "backends": ["all"],
+  "frontends": ["all"],
+  "disabledInPublish": false
+}
