@@ -1,62 +1,73 @@
-# Batch Heading Adjust (siyuan-batch-heading-adjust)
+# Batch Heading Adjust
 
-### 经常整理粘贴 AI 内容，标题层级乱成一团，一个个改标题太折磨人，一键批量统一调整整篇文档所有标题。
+> Paste a long article in from an AI and the heading levels come out scrambled — H3 inside H1, then back to H2?
+> This plugin sets **every heading in the document (or just the blocks you selected) to one level, or shifts them all up/down by N steps** in a single click.
 
-A SiYuan plugin that adjusts **all heading blocks of the currently active document** in one shot.
+![Panel](https://raw.githubusercontent.com/JQKuser/siyuan-batch-heading-adjust/main/preview.png)
 
-## Screenshots
+## What it does
 
-**1. Panel (Mode 2: shift up/down)** — open it from the H↑↓ button in the top bar. The red, larger text at the top is the current document — make sure it is the one you meant.
+- **Flatten the whole document** — mixed H1/H2/H3 in one click, so the outline finally looks clean.
+- **Only the blocks you selected** — when most of the document is fine and only a section needs fixing.
+- **Shift levels up or down** — promote or demote a range by N steps instead of making everything the same level.
+- **Undo if you don't like it** — you get preview statistics first, and a one-click undo afterwards.
 
-![Panel](https://raw.githubusercontent.com/JQKuser/siyuan-batch-heading-adjust/main/1%E6%A8%A1%E5%BC%8F%E4%BA%8C%E4%B8%BB%E7%AA%97%E5%8F%A3.png)
+## How to use
 
-**2. Confirm dialog with preview statistics** — total headings / to change / untouched / clamped at H1-H6 before anything is written.
+1. Open the document you want to adjust and make sure it is the one currently being edited.
+2. Click the H↑↓ button in the top bar to open the panel.
+   You can also bind a shortcut to “Batch Heading Adjust: Open panel” in Settings → Keymap.
+3. Choose the scope (whole document / selection only), choose a mode, set the value, then click **Run**.
+4. Check the statistics in the confirm dialog and click **Confirm**.
 
-![Confirm dialog](https://raw.githubusercontent.com/JQKuser/siyuan-batch-heading-adjust/main/2%E7%A1%AE%E8%AE%A4%E6%A1%86.png)
+Scope, mode, level and step are remembered, so the panel reopens with your last settings.
 
-**3. One-click undo**
+## Two modes
 
-![Undo](https://raw.githubusercontent.com/JQKuser/siyuan-batch-heading-adjust/main/3%E6%92%A4%E9%94%80.png)
+| Mode | Effect | Value |
+| --- | --- | --- |
+| Unify level | Every in-scope heading becomes the same level | Target H1 – H6 |
+| Shift by steps | Each heading moves up/down by N levels, stopping at H1/H6 | −5 ~ +5 (positive demotes, negative promotes) |
 
-**4. Mode 1 before / after** — mixed H1/H2/H3 flattened to a single level.
+For example, with +2: H1 → H3, H2 → H4, and H6 stays H6.
 
-![Before](https://raw.githubusercontent.com/JQKuser/siyuan-batch-heading-adjust/main/4%E6%A8%A1%E5%BC%8F%E4%B8%80%E4%BF%AE%E6%94%B9%E5%89%8D.png)
+## Adjust only what you selected
 
-![After](https://raw.githubusercontent.com/JQKuser/siyuan-batch-heading-adjust/main/5%E6%A8%A1%E5%BC%8F%E4%B8%80%E4%BF%AE%E6%94%B9%E5%90%8E.png)
+Select something in the editor first, then open the panel:
 
-## Features
+- Multi-select blocks (drag the block handle, Shift-click, Ctrl+A);
+- Or simply drag across text — spanning several blocks is fine;
+- Or just put the caret inside one heading to handle that single block.
 
-- **Mode 1 — Unify:** set every heading block to one level (H1–H6).
-- **Mode 2 — Offset:** shift every heading up/down by N steps (−5~+5), clamped to H1/H6.
-- Rules: only heading blocks (`type='h'`); only each heading's own level is read — no parent/child tree alignment.
-- Preview statistics before applying; all edits go into a single kernel transaction; the panel keeps an “Undo last adjust” button.
-- Parameters are persisted; the panel stays open after a run.
+When the panel opens, the captured headings are listed as a **grey, read-only list** under “Scope” (e.g. `H3 Parsing`), so you can see exactly what will be touched. Paragraphs and lists caught in the selection are ignored.
 
-## Local install
+A few notes:
 
-Copy the folder to `data/plugins/`, then enable it in **Settings → Marketplace → Downloaded → Plugins**. Reload the plugin after editing.
+- Capture happens **at the moment the panel opens**. If you change the selection while the panel is open, click **Recapture** next to the scope options to refresh the list.
+- If nothing was selected, the panel says so, and “Selection only” will not modify anything.
+- The captured selection belongs to one document; opening the panel in another document starts fresh.
 
-You can also enable it over the API:
+## You see the numbers before anything changes
 
-```powershell
-$h = @{ 'Authorization' = 'Token <your api token>' }
-Invoke-RestMethod -Uri 'http://127.0.0.1:6806/api/petal/setPetalEnabled' -Method Post -Headers $h `
-  -ContentType 'application/json' `
-  -Body '{"packageName":"siyuan-batch-heading-adjust","enabled":true,"app":"desktop"}'
-```
+Clicking **Run** shows a confirm dialog first: scope, how many headings the document has, how many will change, how many are already fine, and how many are clamped at H1/H6. Nothing is written until you confirm.
 
-## Implementation notes
+Changed your mind? **Undo last adjust** puts the previous state back (last run only, kept in memory until SiYuan restarts).
 
-- In SQL, heading blocks are `type='h'` (not `heading`); the level lives in `subtype` (`h1`–`h6`).
-- `/api/attr/setBlockAttrs` with `{level: n}` does **not** change the level (it only writes a useless IAL attribute).
-- Correct path: `getBlockDOM` → rewrite `data-subtype` / `class` in the opening tag → `/api/transactions` with `action:"update"`.
-- `reqId` is required in `/api/transactions` and must be a number.
+## Known limitations
 
-## Package
+- Works on the **currently edited document** only — not across several documents at once.
+- Heading blocks only: a `#` typed inside a paragraph is not treated as a heading, and selected non-heading blocks are only listed.
+- Only each heading's own level changes; **the plugin does not re-nest blocks by parent/child relations**. An H3 directly under an H1 is possible after adjusting — that is by design.
+- Inline formatting inside headings (bold, code, links) is preserved.
+- Very large documents (hundreds of headings) take a little longer, since blocks are processed one by one.
 
-```powershell
-Compress-Archive -Path 'data\plugins\siyuan-batch-heading-adjust' -DestinationPath 'data\plugins\siyuan-batch-heading-adjust.zip' -Force
-```
+## Install
+
+SiYuan → Settings → Marketplace → Plugins → search “Batch Heading Adjust” → install and enable.
+
+## Feedback
+
+Bugs and ideas are welcome in [GitHub Issues](https://github.com/JQKuser/siyuan-batch-heading-adjust/issues).
 
 ## License
 
